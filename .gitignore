@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local environment
+.DS_Store
+.env
+.idea/
+.vscode/
+
+# Private research data
+private/
+data/raw/
+exports/
+conversations*.json
+chat.html
+*.zip
