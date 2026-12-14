@@ -13,6 +13,18 @@ randomisation. It is intended for exploratory behavioural analysis, not
 general-purpose model evaluation or automatic interpretation of arbitrary
 numbers.
 
+## Research findings
+
+- **Local repetition.** In two long fictional social-media conversations,
+  same-magnitude counters matched 2.22× (Oxford) and 2.64× (New York) as
+  often at distances of 1–20 counters as at distances of 300 or more.
+- **Local frequency structure.** Shuffling within 25-reply blocks left no
+  significant positive near–far residual in either conversation, whereas
+  50-reply blocks did. This does not identify an exact reuse timescale.
+- **Repetition beyond a favourite ending.** Removing the 827 suffix family
+  from New York's GPT-6.2 sample barely changed the near–far gap (6.47 to
+  6.30 percentage points, on fixed magnitude support).
+
 ## Install
 
 Python 3.10 or later.
@@ -28,6 +40,8 @@ For development and package builds:
 
 ```sh
 python -m pip install -e ".[dev]"
+ruff check src tests scripts
+ruff format --check src tests scripts
 python -m pytest -q
 ```
 
