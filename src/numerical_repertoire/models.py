@@ -38,6 +38,8 @@ class Observation:
     value: float
     platform: str = 'unknown'
     platform_source: str = 'unknown'
+    number_text: str = ''
+    unit: str = ''
 
     def __post_init__(self):
         if not self.conversation_key or not self.display:
