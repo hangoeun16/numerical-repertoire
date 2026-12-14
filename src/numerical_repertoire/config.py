@@ -53,3 +53,45 @@ class DescribeConfig:
 
     def to_dict(self):
         return asdict(self)
+
+
+@dataclass(frozen=True)
+class LagConfig:
+    """Design for descriptive magnitude-conditioned pair comparisons."""
+    distance: str = 'counter'
+    scope: str = 'all_pairs'
+    metric: str = 'exact'
+    near_max: int = 20
+    far_min: int = 300
+    min_pairs: int = 100
+    magnitude_scheme: str = 'original'
+    magnitude_edges: tuple[float, ...] = ()
+    suffix_width: int = 3
+
+    def __post_init__(self):
+        if self.distance not in ('counter', 'reply'):
+            raise ValueError('Unknown distance axis')
+        if self.scope not in ('all_pairs', 'cross_response', 'same_response'):
+            raise ValueError('Unknown pair scope')
+        if self.metric not in ('exact', 'integer_suffix', 'decimal_digit'):
+            raise ValueError('Unknown collision metric')
+        for name in ('near_max', 'far_min', 'min_pairs', 'suffix_width'):
+            n = getattr(self, name)
+            if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+                raise ValueError(f'{name} must be a positive integer')
+        if self.near_max >= self.far_min:
+            raise ValueError('Near and far intervals must be disjoint')
+        if self.magnitude_scheme not in ('original', 'narrow_5k', 'wide_10k',
+                                         'log_1.5', 'quantile_10', 'custom'):
+            raise ValueError('Unknown magnitude scheme')
+        edges = tuple(self.magnitude_edges)
+        if self.magnitude_scheme == 'custom':
+            if (not edges or edges[0] != 0 or any(not isfinite(x) for x in edges)
+                    or any(a >= b for a, b in zip(edges, edges[1:]))):
+                raise ValueError('Custom edges must start at zero and increase strictly; infinity is implicit')
+        elif edges:
+            raise ValueError('Set magnitude_scheme=custom to supply magnitude_edges')
+        object.__setattr__(self, 'magnitude_edges', edges)
+
+    def to_dict(self):
+        return asdict(self)
