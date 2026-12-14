@@ -95,3 +95,28 @@ class LagConfig:
 
     def to_dict(self):
         return asdict(self)
+
+
+@dataclass(frozen=True)
+class PermutationConfig:
+    """Monte Carlo settings; zero block size means magnitude-only shuffling."""
+    iterations: int = 999
+    seed: int = 42
+    blocks: tuple[int, ...] = (0, 25, 50, 100, 200)
+    include_null: bool = False
+
+    def __post_init__(self):
+        for name, lower in (('iterations', 1), ('seed', 0)):
+            n = getattr(self, name)
+            if isinstance(n, bool) or not isinstance(n, int) or n < lower:
+                raise ValueError(f'Invalid {name}')
+        blocks = tuple(self.blocks)
+        if (not blocks or any(isinstance(b, bool) or not isinstance(b, int) or b < 0
+                             for b in blocks) or len(set(blocks)) != len(blocks)):
+            raise ValueError('Supply unique nonnegative integer block sizes')
+        if not isinstance(self.include_null, bool):
+            raise ValueError('include_null must be boolean')
+        object.__setattr__(self, 'blocks', blocks)
+
+    def to_dict(self):
+        return asdict(self)
