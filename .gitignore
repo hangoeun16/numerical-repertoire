@@ -1,25 +1,40 @@
 # Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
 *.egg-info/
 build/
 dist/
-.venv/
-.pytest_cache/
-.ruff_cache/
-.coverage
-htmlcov/
 
-# Local environment
-.DS_Store
+# Local configuration and OS files
 .env
-.idea/
+.env.*
+!.env.example
+.DS_Store
 .vscode/
+.idea/
+*.pem
+*.key
 
-# Private research data
+# Private archives, exports, and analysis output
+data/
 private/
-data/raw/
 exports/
-conversations*.json
-chat.html
+outputs/
+results/
+ChatGPT_Conversations/
+*.csv
+*.tsv
+*.json
+*.jsonl
+*.xlsx
+*.parquet
 *.zip
+*.tgz
+*.tar.gz
+*.html
+!examples/synthetic-conversation.json

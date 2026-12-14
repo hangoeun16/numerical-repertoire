@@ -1,6 +1,6 @@
 # Descriptive analysis (Phase 3)
 
-The default population is one conversation, one author, one counter kind, one display format and one model. `SelectionConfig` accepts sequences of filter values; selection does not imply pooling. `group_by` defines grouping axes and `pool` explicitly removes axes from that grouping. Conversation and author are always separate. This release selects active-path observations only. Platform is an optional grouping/filter axis; unknown labels are not inferred. Mixed kinds, formats, models or platforms are recorded in each population's `warnings`. Inspect those before interpreting results. No CLI is shipped in this phase.
+The default population is one conversation, one author, one counter kind, one display format and one model. `SelectionConfig` accepts sequences of filter values; selection does not imply pooling. `group_by` defines grouping axes and `pool` explicitly removes axes from that grouping. Conversation and author are always separate. This release selects active-path observations only. Platform is an optional grouping/filter axis; unknown labels are not inferred. Mixed kinds, formats, models or platforms are recorded in each population's `warnings`. Inspect those before interpreting results. The current CLI exposes these settings through the summary command.
 
 ```python
 from numerical_repertoire.config import SelectionConfig, DescribeConfig
@@ -33,4 +33,4 @@ Undefined percentages and entropy return `None` rather than zero. Distinct count
 
 ## Reproduction
 
-`python scripts/verify_descriptive.py PATH_TO_ENGAGEMENT_PUBLIC_CSV` checks published case-study values. Study labels and expected numbers appear only in this verification script, not in package analysis functions. The CSV is not bundled. Unit tests use synthetic records. `SelectionConfig` and `DescribeConfig` expose serialisable settings via `to_dict()`; a future CLI will persist them with analysis results. Random resampling uses the explicit seed and NumPy's default generator; exact cross-version reproducibility may depend on the NumPy version.
+`python scripts/verify_descriptive.py PATH_TO_ENGAGEMENT_PUBLIC_CSV` checks published case-study values. Study labels and expected numbers appear only in this verification script, not in package analysis functions. The CSV is not bundled. Unit tests use synthetic records. `SelectionConfig` and `DescribeConfig` expose serialisable settings via `to_dict()`; the CLI persists them with analysis results. Random resampling uses the explicit seed and NumPy's default generator; exact cross-version reproducibility may depend on the NumPy version.

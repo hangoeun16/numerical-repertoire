@@ -1,0 +1,12 @@
+include README.md LICENSE
+recursive-include docs *.md
+recursive-include tests *.py
+recursive-include scripts *.py
+prune private
+prune exports
+prune data
+prune outputs
+prune results
+prune ChatGPT_Conversations
+global-exclude *.csv *.tsv *.json *.jsonl *.xlsx *.parquet *.zip *.html *.pyc *.pem *.key .env .env.*
+include examples/synthetic-conversation.json

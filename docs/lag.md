@@ -112,8 +112,7 @@ population size, common-support bin count, per-band inclusive bounds/scope,
 standardized rates, raw same-bin rates and counts, and a per-band/per-bin
 table with pair counts, matches, support flags and normalized weights.
 The unbounded magnitude upper end is represented by null. Near/far results
-also include the gap and ratio. Results are JSON-serializable; there is no CLI
-in this phase.
+also include the gap and ratio. Results are JSON-serializable; the current CLI exposes them via the lag command.
 
 Pair enumeration uses NumPy in chunks of up to 128 left endpoints, avoiding
 a complete quadratic-sized pair matrix in memory. Runtime still grows
@@ -139,7 +138,7 @@ the archived summary CSV. Synthetic unit tests independently check pair
 enumeration, weighting, boundaries, eligibility and empty support.
 No conversation text or observation CSV is bundled.
 
-Phase 5 will add conditional permutation and ablation. In particular,
+Phase 5 adds conditional permutation and ablation (see permutation.md). In particular,
 shuffling counters within a reply block need not preserve within-reply
 avoidance of exact matches. A cross-response residual under such a shuffle
 does not by itself demonstrate copying across replies. The all-pairs design

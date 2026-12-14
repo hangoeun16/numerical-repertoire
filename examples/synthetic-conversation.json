@@ -1,0 +1,847 @@
+[
+  {
+    "id": "synthetic-conversation",
+    "title": "Synthetic discussion",
+    "current_node": "a23",
+    "mapping": {
+      "root": {
+        "parent": null,
+        "message": null
+      },
+      "u0": {
+        "parent": "root",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "A synthetic discussion for demonstration."
+            ]
+          },
+          "metadata": {},
+          "create_time": 1
+        }
+      },
+      "alt": {
+        "parent": "u0",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 999,999"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 2
+        }
+      },
+      "a0": {
+        "parent": "u0",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,200\n♡ 1,400\n▲ 2.4k"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 3
+        }
+      },
+      "u1": {
+        "parent": "a0",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 4
+        }
+      },
+      "a1": {
+        "parent": "u1",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,200\n♡ 1,700"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 5
+        }
+      },
+      "u2": {
+        "parent": "a1",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 6
+        }
+      },
+      "a2": {
+        "parent": "u2",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,400\n♡ 1,700"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v2"
+          },
+          "create_time": 7
+        }
+      },
+      "u3": {
+        "parent": "a2",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 8
+        }
+      },
+      "a3": {
+        "parent": "u3",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,200\n♡ 1,400"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 9
+        }
+      },
+      "u4": {
+        "parent": "a3",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 10
+        }
+      },
+      "a4": {
+        "parent": "u4",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "A reply without engagement counters."
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 11
+        }
+      },
+      "u5": {
+        "parent": "a4",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 12
+        }
+      },
+      "a5": {
+        "parent": "u5",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,400\n♡ 1,700"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v2"
+          },
+          "create_time": 13
+        }
+      },
+      "u6": {
+        "parent": "a5",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 14
+        }
+      },
+      "a6": {
+        "parent": "u6",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,200\n♡ 1,400\n▲ 2.4k"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 15
+        }
+      },
+      "u7": {
+        "parent": "a6",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 16
+        }
+      },
+      "a7": {
+        "parent": "u7",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,200\n♡ 1,700"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 17
+        }
+      },
+      "u8": {
+        "parent": "a7",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 18
+        }
+      },
+      "a8": {
+        "parent": "u8",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,400\n♡ 1,700"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v2"
+          },
+          "create_time": 19
+        }
+      },
+      "u9": {
+        "parent": "a8",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 20
+        }
+      },
+      "a9": {
+        "parent": "u9",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,200\n♡ 1,400"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 21
+        }
+      },
+      "u10": {
+        "parent": "a9",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 22
+        }
+      },
+      "a10": {
+        "parent": "u10",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,200\n♡ 1,700"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 23
+        }
+      },
+      "u11": {
+        "parent": "a10",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 24
+        }
+      },
+      "a11": {
+        "parent": "u11",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,400\n♡ 1,700"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v2"
+          },
+          "create_time": 25
+        }
+      },
+      "u12": {
+        "parent": "a11",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 26
+        }
+      },
+      "a12": {
+        "parent": "u12",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,800\n♡ 1,900\n▲ 2.4k"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 27
+        }
+      },
+      "u13": {
+        "parent": "a12",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 28
+        }
+      },
+      "a13": {
+        "parent": "u13",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,800\n♡ 1,600"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 29
+        }
+      },
+      "u14": {
+        "parent": "a13",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 30
+        }
+      },
+      "a14": {
+        "parent": "u14",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "A reply without engagement counters."
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v2"
+          },
+          "create_time": 31
+        }
+      },
+      "u15": {
+        "parent": "a14",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 32
+        }
+      },
+      "a15": {
+        "parent": "u15",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,800\n♡ 1,900"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 33
+        }
+      },
+      "u16": {
+        "parent": "a15",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 34
+        }
+      },
+      "a16": {
+        "parent": "u16",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,800\n♡ 1,600"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 35
+        }
+      },
+      "u17": {
+        "parent": "a16",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 36
+        }
+      },
+      "a17": {
+        "parent": "u17",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,600\n♡ 1,900"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v2"
+          },
+          "create_time": 37
+        }
+      },
+      "u18": {
+        "parent": "a17",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 38
+        }
+      },
+      "a18": {
+        "parent": "u18",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,800\n♡ 1,900\n▲ 2.4k"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 39
+        }
+      },
+      "u19": {
+        "parent": "a18",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 40
+        }
+      },
+      "a19": {
+        "parent": "u19",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,800\n♡ 1,600"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 41
+        }
+      },
+      "u20": {
+        "parent": "a19",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 42
+        }
+      },
+      "a20": {
+        "parent": "u20",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,600\n♡ 1,900"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v2"
+          },
+          "create_time": 43
+        }
+      },
+      "u21": {
+        "parent": "a20",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 44
+        }
+      },
+      "a21": {
+        "parent": "u21",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,800\n♡ 1,900"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 45
+        }
+      },
+      "u22": {
+        "parent": "a21",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 46
+        }
+      },
+      "a22": {
+        "parent": "u22",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,800\n♡ 1,600"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v1"
+          },
+          "create_time": 47
+        }
+      },
+      "u23": {
+        "parent": "a22",
+        "message": {
+          "author": {
+            "role": "user"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Continue the synthetic example."
+            ]
+          },
+          "metadata": {},
+          "create_time": 48
+        }
+      },
+      "a23": {
+        "parent": "u23",
+        "message": {
+          "author": {
+            "role": "assistant"
+          },
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "♡ 1,600\n♡ 1,900"
+            ]
+          },
+          "metadata": {
+            "model_slug": "demo-v2"
+          },
+          "create_time": 49
+        }
+      }
+    }
+  }
+]
