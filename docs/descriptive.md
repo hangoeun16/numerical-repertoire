@@ -1,6 +1,6 @@
-# Descriptive analysis (Phase 3)
+# Descriptive analysis
 
-The default population is one conversation, one author, one counter kind, one display format and one model. `SelectionConfig` accepts sequences of filter values; selection does not imply pooling. `group_by` defines grouping axes and `pool` explicitly removes axes from that grouping. Conversation and author are always separate. This release selects active-path observations only. Platform is an optional grouping/filter axis; unknown labels are not inferred. Mixed kinds, formats, models or platforms are recorded in each population's `warnings`. Inspect those before interpreting results. The current CLI exposes these settings through the summary command.
+The default population is one conversation, one author, one counter kind, one display format and one model. `SelectionConfig` accepts sequences of filter values; selection does not imply pooling. `group_by` defines grouping axes and `pool` explicitly removes axes from that grouping. Conversation and author are always separate. Selection is restricted to observations on the active conversation path. Platform is an optional grouping/filter axis; unknown labels are not inferred. Mixed kinds, formats, models or platforms are recorded in each population's `warnings`. Inspect those before interpreting results. The CLI exposes these settings through the `summary` command.
 
 ```python
 from numerical_repertoire.config import SelectionConfig, DescribeConfig
@@ -29,7 +29,7 @@ The selected population is assigned dense counter positions once, in original ex
 - `rolling`: complete windows only, with configurable width and stride. Windows overlap and are descriptive, not independent experiments.
 - `suffix_progression`: reply-index portions using the full reply count as denominator for boundaries; only eligible exact integers contribute. Empty portions have null rates. The supplied reply count must include replies without counters.
 
-Undefined percentages and entropy return `None` rather than zero. Distinct counts, repeated-value shares and empirical entropy depend on sample size. Neither uniform digit frequencies nor independent generation are assumed as normative baselines. No inference or permutation testing is performed in this phase.
+Undefined percentages and entropy return `None` rather than zero. Distinct counts, repeated-value shares and empirical entropy depend on sample size. Neither uniform digit frequencies nor independent generation are assumed as normative baselines. These measures are descriptive; use [conditional permutation](permutation.md) for null comparisons.
 
 ## Reproduction
 

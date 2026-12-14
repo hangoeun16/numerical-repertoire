@@ -1,5 +1,27 @@
 # Ingestion audit
 
+## Parsing the active conversation
+
+ChatGPT JSON exports represent conversations as trees. Each conversation
+record contains a `mapping` of node IDs to node records and a
+`current_node` identifying the selected endpoint.
+
+1. Start with the conversation-level `current_node`. Follow each node's
+   `parent` in `mapping` to the root, rejecting broken or cyclic chains.
+2. Reverse that chain to obtain root-to-end active-path order. Alternate
+   branches are excluded.
+3. Read non-empty string parts from `message.content.parts` for user and
+   assistant roles. Graph policy also excludes explicitly hidden records and
+   accepts only text or multimodal-text content types. Legacy policy instead
+   sorts eligible messages by `create_time` (missing times sort as zero),
+   retaining mapping order for ties.
+
+Assistant reply indices are assigned to retained assistant messages before
+counter extraction, so replies without counters remain part of reply distance.
+The two policies can select or order messages differently on other exports.
+
+## Archive counts
+
 Local archive audit, 14 December 2026 (41 original conversation JSON shards).
 
 | Metric | Count |

@@ -63,7 +63,7 @@ subject to common magnitude support. For the original research, see
 
 ```sh
 numerical-repertoire extract path/to/export.zip --title "Conversation title" \
-  -o counters.csv
+  --rules v3 -o counters.csv
 
 numerical-repertoire summary counters.csv --kinds heart,upvote -o summary.json
 
@@ -82,7 +82,11 @@ The extractor accepts an explicit ChatGPT JSON file, a directory containing
 named `conversations*.json` shards (nonrecursive), or a ZIP containing such
 shards. It follows the active conversation path and defaults to graph order.
 Use `--policy legacy` when reproducing the original timestamp-ordered study.
-The CLI exports counter candidates and not all messages.
+Extraction rules are independent of ordering: `--rules v2` retains the
+original matching behaviour (the default), while `--rules v3` handles
+terminal periods and commas. Prefer v3 for new analyses; use v2 with
+legacy ordering for study reproduction. The CLI exports counter candidates
+rather than all messages.
 
 Analyses are separated by conversation, author, kind, display format and
 model by default. Use comma-separated filters and explicit pooling when
@@ -129,7 +133,7 @@ for population in populations(rows, SelectionConfig(kinds=("heart",))):
 
 ## Methods
 
-- [Export ingestion audit](docs/ingestion-audit.md)
+- [Export ingestion and archive audit](docs/ingestion-audit.md)
 - [Counter extraction](docs/extraction.md)
 - [Descriptive measures](docs/descriptive.md)
 - [Temporal repetition and common support](docs/lag.md)
@@ -165,8 +169,20 @@ python scripts/verify_extraction.py path/to/archive path/to/engagement_public.cs
 These are checks against the specific archived study, not universal
 performance measures. The original reference was reproduced across 11
 conversations and 4,077 counters; the extractor also returned additional
-unverified candidates. No precision/recall estimate is established. The
-synthetic tests and CI do not access the private archive or reference CSV.
+unverified candidates. The synthetic tests and CI do not access the private
+archive or reference CSV.
+
+### Extraction-rule audit
+
+Comparing v2 and v3 across 75,950 assistant text messages in 4,062 valid
+conversations yielded 4,227 and 4,248 candidates, respectively (+0.497%).
+Only seven messages in three conversations changed. A contextual review
+of all 31 differing candidate records identified five incorrect magnitudes
+corrected and 21 previously missed counters recovered, with no new false
+positives identified among the changed candidates. Heart and upvote
+candidates were unchanged. See the [rule comparison](docs/extraction.md#archive-wide-rule-sensitivity)
+for the breakdown. This targeted review is not an independent human
+annotation study or an estimate of overall precision or recall.
 
 ## Privacy and limitations
 

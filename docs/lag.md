@@ -1,4 +1,4 @@
-# Temporal repetition (Phase 4)
+# Temporal repetition
 
 This module measures how often two displayed counters match at different
 distances within one selected conversation. It is descriptive; it does not
@@ -6,7 +6,7 @@ perform a permutation test or estimate a causal effect.
 
 ## Selecting observations
 
-Use Phase 3 to select and group counters first. Conversation and author remain
+Use [population selection](descriptive.md) to select and group counters first. Conversation and author remain
 separate. Kind, format and model remain separate unless deliberately pooled.
 Inspect population warnings before computing a comparison.
 
@@ -26,7 +26,7 @@ for p in populations(observations, selection):
 Counter positions are assigned densely by selection **once**, before analysis.
 Filtering them later must not compact the positions. Reply indices are the
 original assistant-reply indices, including replies without extracted counters.
-For historical results use the legacy ordering policy from Phase 1.
+For historical results use the [legacy message-ordering policy](ingestion-audit.md#ordering).
 
 ## Distances and matches
 
@@ -112,7 +112,7 @@ population size, common-support bin count, per-band inclusive bounds/scope,
 standardized rates, raw same-bin rates and counts, and a per-band/per-bin
 table with pair counts, matches, support flags and normalized weights.
 The unbounded magnitude upper end is represented by null. Near/far results
-also include the gap and ratio. Results are JSON-serializable; the current CLI exposes them via the lag command.
+also include the gap and ratio. Results are JSON-serializable; the CLI exposes them via the `lag` command.
 
 Pair enumeration uses NumPy in chunks of up to 128 left endpoints, avoiding
 a complete quadratic-sized pair matrix in memory. Runtime still grows
@@ -128,7 +128,7 @@ python -m pytest tests/ -q
 python scripts/verify_lag.py PATH_TO_ENGAGEMENT_PUBLIC_CSV
 ```
 
-The verification script uses Phase 3's CSV loader and selection helper,
+The verification script uses the package CSV reader and population selection,
 checks the Oxford and New York primary all/cross-response comparisons,
 all 50 recorded sensitivity rows, and 48 recorded reply-distance and
 near-within/cross-response rows (including the GPT-6.2-only subset).
@@ -138,7 +138,7 @@ the archived summary CSV. Synthetic unit tests independently check pair
 enumeration, weighting, boundaries, eligibility and empty support.
 No conversation text or observation CSV is bundled.
 
-Phase 5 adds conditional permutation and ablation (see permutation.md). In particular,
+[Conditional permutation and ablation](permutation.md) provide additional comparisons. In particular,
 shuffling counters within a reply block need not preserve within-reply
 avoidance of exact matches. A cross-response residual under such a shuffle
 does not by itself demonstrate copying across replies. The all-pairs design

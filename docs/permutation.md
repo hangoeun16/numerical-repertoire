@@ -1,8 +1,9 @@
-# Conditional permutation and ablation (Phase 5)
+# Conditional permutation and ablation
 
 The primary statistic is the magnitude-conditioned near–far collision gap
-from [Phase 4](lag.md), measured in percentage points. This phase tests that
-statistic against conditional label shuffles. It also compares the statistic
+from [temporal repetition](lag.md), measured in percentage points. The
+permutation test compares that statistic with conditional label shuffles.
+Ablation compares the statistic
 before and after removing frequent exact displayed values or integer suffix
 families. These are observational comparisons, not causal experiments.
 
@@ -51,7 +52,7 @@ the null is degenerate at the observed gap and p = 1.
 
 The seed is combined with the block size to initialize a NumPy RNG independently
 for each block. Reordering or adding block sizes does not change an existing
-block's result. This design differs from the old sequential RNG streams:
+block's result. This design differs from the original study's sequential random-number streams:
 observed gaps reproduce exactly, but archived Monte Carlo estimates need not
 be bit-for-bit identical. Exact reproducibility assumes the same data, design,
 settings and compatible NumPy version.

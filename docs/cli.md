@@ -15,7 +15,14 @@ numerical-repertoire extract directory-of-shards --title "Exact title" --policy 
 and are never written into the output. They may be visible in your shell
 history. Omit them to scan all valid records. `--author` selects either
 assistant or user, and `--broad` uses the broader legacy matching rules.
-Graph order is the default; legacy order reproduces the original study.
+Graph order is the default. It follows the active parent chain and excludes
+explicitly hidden messages and unsupported content types. Legacy order
+selects active-path user and assistant string text and sorts it by creation
+time, reproducing the original study. The independent option
+`--rules v2|v3` selects extraction rules. v2 is the default for reproduction;
+v3 handles terminal periods and commas and is recommended for new analyses.
+Both retain the same conservative context filters. See
+[ordering](ingestion-audit.md#ordering) and [rule versions](extraction.md#rule-versions).
 The extraction report on stderr includes counts of archive records, selected
 conversations, malformed selected paths and counter candidates.
 `--strict` fails on invalid selected active paths rather than skipping them.
