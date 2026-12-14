@@ -13,7 +13,7 @@ NUM = _NUMBER_BODY + r"(?![\d,.])"
 NUM_V3 = _NUMBER_BODY + r"(?!\d|[,.]\d)"
 RULES = ("v2", "v3")
 SYMBOL = r"♡|♥️?|❤️?|🤍|👍|▲|⬆️?|↑|🔼"
-LABEL = (r"upvotes?|likes?|points?|karma|comments?|replies?|reactions?|"
+LABEL = (r"upvotes?|likes?|points?|karma|comments?|replies|reactions?|"
          r"reposts?|retweets?|shares?|views?|votes?|좋아요|공감|추천|댓글|조회수?")
 
 

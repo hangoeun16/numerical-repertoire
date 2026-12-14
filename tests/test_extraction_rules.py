@@ -53,6 +53,12 @@ class ExtractionRulesTests(unittest.TestCase):
                 self.assertEqual(displays(text), old)
                 self.assertEqual(displays(text, rules="v3"), new)
 
+    def test_reply_label_compatibility(self):
+        for rules in ("v2", "v3"):
+            self.assertEqual(displays("Replies: 827", rules=rules), [("comment", "827", 827)])
+            self.assertEqual(displays("Reply: 827", rules=rules), [])
+            self.assertEqual(displays("Replie: 827", rules=rules), [])
+
     def test_context_filter_unchanged(self):
         # Boundary alone does not bypass the existing conservative context gate.
         text = "♡ 1,204, 💬 38"
