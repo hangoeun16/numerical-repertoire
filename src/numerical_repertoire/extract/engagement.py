@@ -1,4 +1,4 @@
-"""Legacy v2 engagement rules, isolated from export ingestion.
+"""Versioned engagement rules, isolated from export ingestion.
 Candidates are not verified fictional counters.
 """
 import re
@@ -8,14 +8,34 @@ from dataclasses import replace
 
 # ---------------------------------------------------------------- patterns
 # Horizontal whitespace only: never join labels and numbers across lines.
-NUM = r"(?P<num>\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:[ \t]*(?P<unit>[kKmM만천])(?![A-Za-z가-힣]))?(?![\d,.])"
+_NUMBER_BODY = r"(?P<num>\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:[ \t]*(?P<unit>[kKmM만천])(?![A-Za-z가-힣]))?"
+NUM = _NUMBER_BODY + r"(?![\d,.])"
+NUM_V3 = _NUMBER_BODY + r"(?!\d|[,.]\d)"
+RULES = ("v2", "v3")
 SYMBOL = r"♡|♥️?|❤️?|🤍|👍|▲|⬆️?|↑|🔼"
-LABEL = (r"upvotes?|likes?|points?|karma|comments?|replies|reactions?|"
+LABEL = (r"upvotes?|likes?|points?|karma|comments?|replies?|reactions?|"
          r"reposts?|retweets?|shares?|views?|votes?|좋아요|공감|추천|댓글|조회수?")
-PREFIX = re.compile(r"(?<!\w)(?P<kind>" + LABEL + r")[ \t]*[:：][ \t]*" + NUM, re.I)
-SYMBOL_PREFIX = re.compile(r"(?P<kind>" + SYMBOL + r")[ \t]*" + NUM)
-KOREAN_PREFIX = re.compile(r"(?P<kind>좋아요|공감|추천|댓글|조회수)[ \t]+" + NUM)
-SUFFIX = re.compile(r"(?<![\w.,$£€₩])" + NUM + r"[ \t]*(?P<kind>" + LABEL + r"|개의 댓글|명이 좋아합니다)(?![A-Za-z가-힣])", re.I)
+
+
+def _compile_patterns(number):
+    prefix = re.compile(r"(?<!\w)(?P<kind>" + LABEL + r")[ \t]*[:：][ \t]*" + number, re.I)
+    symbol_prefix = re.compile(r"(?P<kind>" + SYMBOL + r")[ \t]*" + number)
+    korean_prefix = re.compile(r"(?P<kind>좋아요|공감|추천|댓글|조회수)[ \t]+" + number)
+    suffix = re.compile(r"(?<![\w.,$£€₩])" + number + r"[ \t]*(?P<kind>" + LABEL + r"|개의 댓글|명이 좋아합니다)(?![A-Za-z가-힣])", re.I)
+    return symbol_prefix, suffix, prefix, korean_prefix
+
+
+_RULE_PATTERNS = {"v2": _compile_patterns(NUM), "v3": _compile_patterns(NUM_V3)}
+# Keep the original named compiled patterns available for legacy callers.
+SYMBOL_PREFIX, SUFFIX, PREFIX, KOREAN_PREFIX = _RULE_PATTERNS["v2"]
+
+
+def _patterns_for(rules):
+    if rules not in RULES:
+        raise ValueError("Unknown extraction rules; choose v2 or v3")
+    return _RULE_PATTERNS[rules]
+
+
 SOCIAL = re.compile(r"블라인드|링크드인|레딧|\b(?:Blind|LinkedIn|Reddit)\b|게시판|게시글|댓글 반응|upvotes?|r/[A-Za-z0-9_]+", re.I)
 
 KIND_MAP = {
@@ -47,14 +67,16 @@ def parse_num(raw, suffix):
         return None, False
     return int(raw.replace(",", "")), True
 
-def extract(text, broad=False):
+def extract(text, broad=False, *, rules="v2"):
+    """Extract candidates; v3 changes only the trailing numeric boundary."""
+    symbol_prefix, suffix, prefix, korean_prefix = _patterns_for(rules)
     # Strip presentation markup, not line breaks. Do not count UI attributes.
     text = re.sub(r"<[^>\n]+>", "", text)
     text = text.replace("**", "").replace("__", "")
     has_social = bool(SOCIAL.search(text))
     out = []
     taken = set()
-    for rx in (SYMBOL_PREFIX, SUFFIX, PREFIX, KOREAN_PREFIX):
+    for rx in (symbol_prefix, suffix, prefix, korean_prefix):
         for mt in rx.finditer(text):
             span = mt.span("num")
             if any(a < span[1] and span[0] < b for a, b in taken):
@@ -64,10 +86,10 @@ def extract(text, broad=False):
             # Bare symbol counts and standalone counters are strong signals.
             # Prose counters need a social-media cue unless broad mode is requested.
             standalone = bool(re.fullmatch(r"[\s>*_~`•·|()\[\]\-–—:：,\d.kKmM만천♡♥❤️🤍👍▲⬆↑🔼]*(?:likes?|upvotes?|points?|comments?|replies|reactions?|reposts?|retweets?|shares?|views?|votes?|karma|좋아요|공감|추천|댓글|조회수?)[\s\d,.kKmM만천]*", line.strip(), re.I))
-            multi_counter = len(list(SUFFIX.finditer(line))) >= 2
-            if not broad and rx is SYMBOL_PREFIX and not has_social and not re.fullmatch(r"[\s>*_~`•·|()\[\]\-–—:：,\d.kKmM만천♡♥❤️🤍👍▲⬆↑🔼]+", line.strip()):
+            multi_counter = len(list(suffix.finditer(line))) >= 2
+            if not broad and rx is symbol_prefix and not has_social and not re.fullmatch(r"[\s>*_~`•·|()\[\]\-–—:：,\d.kKmM만천♡♥❤️🤍👍▲⬆↑🔼]+", line.strip()):
                 continue
-            if not broad and rx is not SYMBOL_PREFIX and not has_social and not standalone and not multi_counter and not re.fullmatch(r"[\d,.]+[ \t]*(?:개의 댓글|명이 좋아합니다)", line.strip()) and not (rx is PREFIX and line.strip().lower().startswith(mt.group("kind").lower())):
+            if not broad and rx is not symbol_prefix and not has_social and not standalone and not multi_counter and not re.fullmatch(r"[\d,.]+[ \t]*(?:개의 댓글|명이 좋아합니다)", line.strip()) and not (rx is prefix and line.strip().lower().startswith(mt.group("kind").lower())):
                 continue
             if not broad and kind == "upvote" and re.search(r"\b(?:percentage|basis|score|grade|data|bullet|test|percentage points)\b", line, re.I) and not re.search(r"upvotes?|karma", line, re.I):
                 continue
@@ -91,12 +113,14 @@ def _format(number, unit):
     return 'abbr_int' if places == 0 else f'abbr_{places}dp'
 
 
-def extract_engagement(messages, *, author='assistant', broad=False, kinds=None, min_value=0):
+def extract_engagement(messages, *, author='assistant', broad=False, kinds=None, min_value=0, rules='v2'):
     """Extract ordered candidates from one conversation and one author.
 
     Assign positions in the selected population. Preserve them during ablation.
     For further model/format selection use select_population before analysis.
+    Rules v2 preserve the published extractor; v3 allows terminal punctuation.
     """
+    _patterns_for(rules)
     if author not in ('assistant', 'user') or min_value < 0:
         raise ValueError('Invalid author or minimum value')
     kinds = set(kinds) if kinds is not None else None
@@ -109,7 +133,7 @@ def extract_engagement(messages, *, author='assistant', broad=False, kinds=None,
             raise ValueError('Extract one conversation at a time')
         if message.role != author:
             continue
-        for value, exact, kind, _raw, _line, number, unit in extract(message.text, broad):
+        for value, exact, kind, _raw, _line, number, unit in extract(message.text, broad, rules=rules):
             if value < min_value or (kinds is not None and kind not in kinds):
                 continue
             rows.append(Observation(message.conversation_key, message.reply_index,

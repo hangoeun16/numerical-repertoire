@@ -40,7 +40,7 @@ def main():
     invalid = 0
     for conv in iter_conversations(args.archive):
         try:
-            rows = extract_engagement(messages(conv, policy='legacy'), broad=args.broad)
+            rows = extract_engagement(messages(conv, policy='legacy'), broad=args.broad, rules='v2')
         except ValueError:
             invalid += 1
             continue

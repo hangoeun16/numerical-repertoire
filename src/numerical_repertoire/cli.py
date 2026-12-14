@@ -79,7 +79,7 @@ def _extract(args):
                 raise ValueError('Invalid active path or message record in selected conversation')
             skipped += 1
             continue
-        extracted = extract_engagement(msgs, author=args.author, broad=args.broad)
+        extracted = extract_engagement(msgs, author=args.author, broad=args.broad, rules=args.rules)
         counters.extend(replace(r, conversation_key=f'C{number:04d}') for r in extracted)
     if not counters:
         raise ValueError('No matching counter candidates; no output was written')
@@ -87,7 +87,7 @@ def _extract(args):
         write_counters(stream,counters)
     print(json.dumps(dict(archive=asdict(audit), selected_conversations=matched,
                           invalid_selected_paths=skipped, counter_candidates=len(counters),
-                          policy=args.policy, author=args.author, broad=args.broad),
+                          policy=args.policy, author=args.author, broad=args.broad, rules=args.rules),
                      ensure_ascii=False),file=sys.stderr)
 
 
@@ -238,6 +238,8 @@ def parser():
     e.add_argument('--title',action='append',help='Exact conversation title; repeat to select several')
     e.add_argument('--conversation-id',action='append',help='Exact source conversation ID (local filter)')
     e.add_argument('--policy',choices=('graph','legacy'),default='graph')
+    e.add_argument('--rules',choices=('v2','v3'),default='v2',
+                   help='Extraction rule version (v2 reproduces the published study; v3 allows terminal punctuation)')
     e.add_argument('--author',choices=('assistant','user'),default='assistant')
     e.add_argument('--broad',action='store_true')
     e.add_argument('--strict',action='store_true',help='Fail on invalid selected paths instead of skipping')
