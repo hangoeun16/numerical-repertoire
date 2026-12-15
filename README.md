@@ -5,7 +5,8 @@ Measuring numerical repetition in long LLM conversations.
 A small, local-first Python package for extracting fictional social-media
 engagement counters from ChatGPT conversation exports and studying how
 their displayed values recur over time. It accompanies the essays
-[*The Curious Case of 827* and *Numbers Have Neighbours*](https://hangoeun16.github.io/blog/).
+[*The Curious Case of 827*](https://hangoeun16.github.io/blog/2026/the-curious-case-of-827/) and
+[*Numbers Have Neighbours*](https://hangoeun16.github.io/blog/2026/numbers-have-neighbours/).
 
 The package separates archive parsing, counter extraction, population
 selection, descriptive analysis, temporal comparison and conditional
