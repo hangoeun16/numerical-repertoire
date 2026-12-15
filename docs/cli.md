@@ -106,7 +106,9 @@ for a specific output. Use `--sample-size`, `--resamples`, `--seed`,
 Suffix progression requires both `--suffix` and `--total-replies`, because
 replies without counters cannot be recovered from a counter CSV; the total
 must apply to the selected conversation and extraction policy. Small samples
-may require smaller matching windows or top-k values.
+may require smaller matching windows or top-k values. Rarefaction returns
+aggregate summaries by default; use `--include-samples` to retain each draw.
+The Python API continues to return both samples and aggregates.
 
 `lag`, `permute`, and `ablate` share configuration:
 
@@ -125,7 +127,13 @@ use individual near-far commands or the Python API for custom sweeps.
 
 `permute` and `ablate` accept `--blocks 0,25,50,100,200`,
 `--iterations 999`, `--seed 42`, and `--include-null`.
-Block zero conditions on magnitude alone. `ablate --mode topk --ks 0,3,10,20`
+Block zero conditions on magnitude alone. For user counters without assistant
+reply indices, use `--author user --distance counter --scope all_pairs --blocks 0`
+with permutation or ablation. Reply-distance analysis retains the same numerical
+near/far defaults as counter distance for reproducibility, but these thresholds
+are measured in replies. Set suitable thresholds (e.g. `--near 5 --far 50`)
+or use `lag --distance reply --mode profile`. A warning in the report identifies
+near/far designs whose far threshold exceeds the observed reply span. `ablate --mode topk --ks 0,3,10,20`
 removes frequent exact values; `--mode suffix --suffix 827` removes an integer
 suffix family. `--weight-mode fixed_support_weights` is the default;
 `--weight-mode adaptive` recomputes support and weights per condition.

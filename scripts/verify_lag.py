@@ -1,15 +1,17 @@
 """Validate Phase 4 against the published study populations and archived aggregates."""
+
 import argparse
 import csv
-from dataclasses import replace
-from io import StringIO
 import json
 import math
+from dataclasses import replace
+from io import StringIO
 from pathlib import Path
 
-from numerical_repertoire.config import LagConfig
-from numerical_repertoire.lag import near_far, lag_profile, within_near, sensitivity
 from verify_descriptive import load, select
+
+from numerical_repertoire.config import LagConfig
+from numerical_repertoire.lag import lag_profile, near_far, sensitivity, within_near
 
 # Frozen aggregate reference values, not input data. Sensitivity rows were
 # archived to four decimal places; reply-distance rows retain full precision.
@@ -118,10 +120,10 @@ New York GPT-6.2,pattern,near_cross,994,2,11172,23.227572545193347,21.2742799732
 """
 
 PRIMARY = {
-    ('Oxford', 'all_pairs'): (9.89862868957212, 4.462536057989643),
-    ('Oxford', 'cross_response'): (10.799015665080598, 4.495049113336083),
-    ('New York', 'all_pairs'): (10.240963661683509, 3.8750751637418612),
-    ('New York', 'cross_response'): (11.356295811145575, 3.870435175235683),
+    ("Oxford", "all_pairs"): (9.89862868957212, 4.462536057989643),
+    ("Oxford", "cross_response"): (10.799015665080598, 4.495049113336083),
+    ("New York", "all_pairs"): (10.240963661683509, 3.8750751637418612),
+    ("New York", "cross_response"): (11.356295811145575, 3.870435175235683),
 }
 
 
@@ -131,59 +133,81 @@ def close(actual, expected, tol=1e-9):
 
 def run(path):
     rows = load(path)
-    ox = select(rows, 'C011', kinds=('upvote',), formats=('abbr_1dp',), models=('gpt-6-2',))
-    ny = select(rows, 'C010', kinds=('heart',), formats=('exact_int',))
-    ny62 = select(rows, 'C010', kinds=('heart',), formats=('exact_int',), models=('gpt-6-2',))
-    studies = {'Oxford': ox, 'New York': ny, 'New York GPT-6.2': ny62}
+    ox = select(rows, "C011", kinds=("upvote",), formats=("abbr_1dp",), models=("gpt-6-2",))
+    ny = select(rows, "C010", kinds=("heart",), formats=("exact_int",))
+    ny62 = select(rows, "C010", kinds=("heart",), formats=("exact_int",), models=("gpt-6-2",))
+    studies = {"Oxford": ox, "New York": ny, "New York GPT-6.2": ny62}
     checks = {}
     primary = {}
     for study, size in zip(studies, (1337, 1506, 994)):
-        checks[f'population/{study}'] = len(studies[study]) == size
+        checks[f"population/{study}"] = len(studies[study]) == size
     for (study, scope), expected in PRIMARY.items():
         r = near_far(studies[study], LagConfig(scope=scope))
-        checks[f'primary/{study}/{scope}'] = (
-            r['bins'] == 5 and close(r['near_pct'], expected[0]) and close(r['far_pct'], expected[1]))
-        primary[f'{study}/{scope}'] = {k:r[k] for k in
-                                      ('n','bins','near_pct','far_pct','difference_pp','ratio')}
+        checks[f"primary/{study}/{scope}"] = (
+            r["bins"] == 5
+            and close(r["near_pct"], expected[0])
+            and close(r["far_pct"], expected[1])
+        )
+        primary[f"{study}/{scope}"] = {
+            k: r[k] for k in ("n", "bins", "near_pct", "far_pct", "difference_pp", "ratio")
+        }
     results = {}
-    for study in ('Oxford', 'New York'):
+    for study in ("Oxford", "New York"):
         for r in sensitivity(studies[study]):
-            c = r['config']
-            key = (study, c['magnitude_scheme'], c['near_max'], c['far_min'])
+            c = r["config"]
+            key = (study, c["magnitude_scheme"], c["near_max"], c["far_min"])
             results[key] = r
     for e in csv.DictReader(StringIO(SENSITIVITY_REFERENCE)):
-        key = (e['study'], e['scheme'], int(e['near_max']), int(e['far_min']))
+        key = (e["study"], e["scheme"], int(e["near_max"]), int(e["far_min"]))
         r = results[key]
-        checks['sensitivity/'+'/'.join(map(str,key))] = (
-            r['bins'] == int(e['bins']) and
-            r['bands'][0]['pairs'] == int(e['near_pairs']) and
-            r['bands'][1]['pairs'] == int(e['far_pairs']) and
-            all(close(r[k], e[k], 0.000051) for k in
-                ('near_pct', 'far_pct', 'difference_pp', 'ratio')))
+        checks["sensitivity/" + "/".join(map(str, key))] = (
+            r["bins"] == int(e["bins"])
+            and r["bands"][0]["pairs"] == int(e["near_pairs"])
+            and r["bands"][1]["pairs"] == int(e["far_pairs"])
+            and all(
+                close(r[k], e[k], 0.000051)
+                for k in ("near_pct", "far_pct", "difference_pp", "ratio")
+            )
+        )
     results = {}
     for study, obs in studies.items():
-        for metric in ('exact', 'decimal_digit' if study=='Oxford' else 'integer_suffix'):
-            c = LagConfig(distance='reply', metric=metric)
-            for r in (lag_profile(obs,c), within_near(obs,replace(c,distance='counter'))):
-                for band in r['bands']:
-                    results[(study, 'exact' if metric=='exact' else 'pattern', band['distance'])] = (r,band)
+        for metric in ("exact", "decimal_digit" if study == "Oxford" else "integer_suffix"):
+            c = LagConfig(distance="reply", metric=metric)
+            for r in (lag_profile(obs, c), within_near(obs, replace(c, distance="counter"))):
+                for band in r["bands"]:
+                    results[
+                        (study, "exact" if metric == "exact" else "pattern", band["distance"])
+                    ] = (r, band)
     for e in csv.DictReader(StringIO(REPLY_REFERENCE)):
-        key = (e['study'], e['metric'], e['distance'])
-        r,b = results[key]
-        checks['reply/'+'/'.join(key)] = (
-            r['n'] == int(e['n']) and r['bins'] == int(e['bins']) and
-            b['pairs'] == int(e['pairs']) and b['raw_same_bin_pairs'] == int(e['raw_same_bin_pairs']) and
-            close(b['rate_pct'], e['rate_pct']) and close(b['raw_same_bin_pct'], e['raw_same_bin_pct']))
+        key = (e["study"], e["metric"], e["distance"])
+        r, b = results[key]
+        checks["reply/" + "/".join(key)] = (
+            r["n"] == int(e["n"])
+            and r["bins"] == int(e["bins"])
+            and b["pairs"] == int(e["pairs"])
+            and b["raw_same_bin_pairs"] == int(e["raw_same_bin_pairs"])
+            and close(b["rate_pct"], e["rate_pct"])
+            and close(b["raw_same_bin_pct"], e["raw_same_bin_pct"])
+        )
     failed = [k for k, passed in checks.items() if not passed]
-    print(json.dumps(dict(checks_passed=len(checks)-len(failed), checks_total=len(checks),
-                          failed=failed, primary=primary,
-                          sensitivity_checks=sum(k.startswith('sensitivity/') for k in checks),
-                          reply_distance_checks=sum(k.startswith('reply/') for k in checks)),
-                     indent=2, allow_nan=False))
+    print(
+        json.dumps(
+            dict(
+                checks_passed=len(checks) - len(failed),
+                checks_total=len(checks),
+                failed=failed,
+                primary=primary,
+                sensitivity_checks=sum(k.startswith("sensitivity/") for k in checks),
+                reply_distance_checks=sum(k.startswith("reply/") for k in checks),
+            ),
+            indent=2,
+            allow_nan=False,
+        )
+    )
     return not failed
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('csv', type=Path)
+    parser.add_argument("csv", type=Path)
     raise SystemExit(0 if run(parser.parse_args().csv.expanduser()) else 1)

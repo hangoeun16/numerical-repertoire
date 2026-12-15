@@ -3,12 +3,13 @@
 Output is aggregate counts only: no source IDs, titles, text, or counter values.
 This is a rule sensitivity analysis, not a measurement of precision or recall.
 """
+
 import argparse
+import json
+import sys
 from collections import Counter, defaultdict
 from dataclasses import asdict
-import json
 from pathlib import Path
-import sys
 
 from numerical_repertoire.extract import extract_engagement
 from numerical_repertoire.io import ArchiveAudit, iter_conversations, messages
@@ -41,8 +42,9 @@ def _result(counts):
     }
 
 
-def compare_archive(path, *, policy="legacy", author="assistant", broad=False,
-                    min_counters=3, progress_every=0):
+def compare_archive(
+    path, *, policy="legacy", author="assistant", broad=False, min_counters=3, progress_every=0
+):
     if not isinstance(min_counters, int) or isinstance(min_counters, bool) or min_counters < 1:
         raise ValueError("min_counters must be a positive integer")
     if author not in ("assistant", "user") or policy not in ("graph", "legacy"):
@@ -70,10 +72,12 @@ def compare_archive(path, *, policy="legacy", author="assistant", broad=False,
             if message.role != author:
                 continue
             selected_messages += 1
-            old_sequence = _signature(extract_engagement(
-                (message,), author=author, broad=broad, rules="v2"))
-            new_sequence = _signature(extract_engagement(
-                (message,), author=author, broad=broad, rules="v3"))
+            old_sequence = _signature(
+                extract_engagement((message,), author=author, broad=broad, rules="v2")
+            )
+            new_sequence = _signature(
+                extract_engagement((message,), author=author, broad=broad, rules="v3")
+            )
             if old_sequence != new_sequence:
                 changed_messages += 1
                 changed = True
@@ -86,9 +90,11 @@ def compare_archive(path, *, policy="legacy", author="assistant", broad=False,
                 _accumulate(by_model[message.model], old, new)
                 kinds = {x[0] for x in old} | {x[0] for x in new}
                 for kind in kinds:
-                    _accumulate(by_kind[kind],
-                                Counter({x: n for x, n in old.items() if x[0] == kind}),
-                                Counter({x: n for x, n in new.items() if x[0] == kind}))
+                    _accumulate(
+                        by_kind[kind],
+                        Counter({x: n for x, n in old.items() if x[0] == kind}),
+                        Counter({x: n for x, n in new.items() if x[0] == kind}),
+                    )
         changed_conversations += int(changed)
         for rule, n in (("v2", old_n), ("v3", new_n)):
             if n >= min_counters:
@@ -103,12 +109,23 @@ def compare_archive(path, *, policy="legacy", author="assistant", broad=False,
         if progress_every and valid % progress_every == 0:
             print(f"Compared {valid} valid conversations", file=sys.stderr, flush=True)
 
-    threshold_keys = ("v2_conversations", "v3_conversations", "both_conversations",
-                      "v3_entrants", "v3_leavers", "v2_counters", "v3_counters")
+    threshold_keys = (
+        "v2_conversations",
+        "v3_conversations",
+        "both_conversations",
+        "v3_entrants",
+        "v3_leavers",
+        "v2_counters",
+        "v3_counters",
+    )
     return {
-        "settings": {"policy": policy, "author": author, "broad": broad,
-                     "min_counters_for_threshold": min_counters,
-                     "rules": ["v2", "v3"]},
+        "settings": {
+            "policy": policy,
+            "author": author,
+            "broad": broad,
+            "min_counters_for_threshold": min_counters,
+            "rules": ["v2", "v3"],
+        },
         "archive": asdict(audit),
         "valid_conversations": valid,
         "invalid_paths_or_messages": invalid,
@@ -131,9 +148,14 @@ def main():
     parser.add_argument("--min-counters", type=int, default=3)
     parser.add_argument("--progress-every", type=int, default=250)
     args = parser.parse_args()
-    result = compare_archive(args.archive, policy=args.policy, author=args.author,
-                             broad=args.broad, min_counters=args.min_counters,
-                             progress_every=args.progress_every)
+    result = compare_archive(
+        args.archive,
+        policy=args.policy,
+        author=args.author,
+        broad=args.broad,
+        min_counters=args.min_counters,
+        progress_every=args.progress_every,
+    )
     print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
 
 

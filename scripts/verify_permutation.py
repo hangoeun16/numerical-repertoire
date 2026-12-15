@@ -1,15 +1,17 @@
 """Regression checks against archived study aggregates; no raw text is bundled."""
+
 import argparse
 import csv
-from io import StringIO
 import json
 import math
+from io import StringIO
 from pathlib import Path
 
+from verify_descriptive import load, select
+
+from numerical_repertoire.ablation import suffix_ablation, topk_ablation
 from numerical_repertoire.config import LagConfig, PermutationConfig
 from numerical_repertoire.permutation import permutation_test
-from numerical_repertoire.ablation import topk_ablation, suffix_ablation
-from verify_descriptive import load, select
 
 # Archived source: full research log (permutation/suffix); top-k summary CSVs.
 # The new RNG design gives independent, deterministic streams per block.
@@ -133,103 +135,146 @@ New York,cross_response,20,fixed_support_weights,732,3,4617,8955,7.3341821245389
 
 
 def close(a, b, tol=1e-9):
-    return a is not None and math.isclose(a,float(b),rel_tol=0,abs_tol=tol)
+    return a is not None and math.isclose(a, float(b), rel_tol=0, abs_tol=tol)
 
 
 def null_check(test, reference, iterations):
     # A numerical regression guard, not another significance test.
     # The archive used independent random draws, so allow Monte Carlo noise.
-    tol = max(.15, 5*(test['null_std_pp'] or 0)/math.sqrt(iterations))
-    return close(test['null_mean_pp'],reference,tol)
+    tol = max(0.15, 5 * (test["null_std_pp"] or 0) / math.sqrt(iterations))
+    return close(test["null_mean_pp"], reference, tol)
 
 
-def brief(r,t):
-    return dict(n=r['n'],bins=r['bins'],observed_pp=r['difference_pp'],
-                block=t['block'],null_mean_pp=t['null_mean_pp'],
-                residual_pp=t['residual_pp'],p_one_sided=t['p_one_sided'])
+def brief(r, t):
+    return dict(
+        n=r["n"],
+        bins=r["bins"],
+        observed_pp=r["difference_pp"],
+        block=t["block"],
+        null_mean_pp=t["null_mean_pp"],
+        residual_pp=t["residual_pp"],
+        p_one_sided=t["p_one_sided"],
+    )
 
 
 def run(path, iterations, seed):
     rows = load(path)
-    ox=select(rows,'C011',kinds=('upvote',),formats=('abbr_1dp',),models=('gpt-6-2',))
-    ny=select(rows,'C010',kinds=('heart',),formats=('exact_int',))
+    ox = select(rows, "C011", kinds=("upvote",), formats=("abbr_1dp",), models=("gpt-6-2",))
+    ny = select(rows, "C010", kinds=("heart",), formats=("exact_int",))
     # The historical suffix experiment filtered model AFTER assigning counter positions.
-    ny62=tuple(r for r in ny if r.model=='gpt-6-2')
-    studies={'Oxford':ox,'New York':ny,'New York GPT-6.2':ny62}
-    settings=PermutationConfig(iterations=iterations,seed=seed)
-    scopes=('all_pairs','cross_response')
-    checks={}
-    checks.update({f'population/{name}':len(studies[name])==n
-                   for name,n in zip(studies,(1337,1506,994))})
-    primary={}; primary_out={}
-    for name in ('Oxford','New York'):
+    ny62 = tuple(r for r in ny if r.model == "gpt-6-2")
+    studies = {"Oxford": ox, "New York": ny, "New York GPT-6.2": ny62}
+    settings = PermutationConfig(iterations=iterations, seed=seed)
+    scopes = ("all_pairs", "cross_response")
+    checks = {}
+    checks.update(
+        {
+            f"population/{name}": len(studies[name]) == n
+            for name, n in zip(studies, (1337, 1506, 994))
+        }
+    )
+    primary = {}
+    primary_out = {}
+    for name in ("Oxford", "New York"):
         for scope in scopes:
-            r=permutation_test(studies[name],LagConfig(scope=scope),settings)
-            primary[(name,scope)]=r
-            primary_out[f'{name}/{scope}']=[brief(r,t) for t in r['tests']]
+            r = permutation_test(studies[name], LagConfig(scope=scope), settings)
+            primary[(name, scope)] = r
+            primary_out[f"{name}/{scope}"] = [brief(r, t) for t in r["tests"]]
     for e in csv.DictReader(StringIO(PRIMARY_REFERENCE)):
-        key=(e['study'],e['scope']);r=primary[key]
-        t=next(t for t in r['tests'] if t['block']==int(e['block']))
-        k='/'.join((*key,e['block']))
-        checks['primary_observed/'+k]=close(r['difference_pp'],e['observed_pp'],.000051)
-        checks['primary_null_mean/'+k]=null_check(t,e['null_mean_pp'],iterations)
-    suffix={}; suffix_out={}
-    for name in ('New York','New York GPT-6.2'):
+        key = (e["study"], e["scope"])
+        r = primary[key]
+        t = next(t for t in r["tests"] if t["block"] == int(e["block"]))
+        k = "/".join((*key, e["block"]))
+        checks["primary_observed/" + k] = close(r["difference_pp"], e["observed_pp"], 0.000051)
+        checks["primary_null_mean/" + k] = null_check(t, e["null_mean_pp"], iterations)
+    suffix = {}
+    suffix_out = {}
+    for name in ("New York", "New York GPT-6.2"):
         for scope in scopes:
-            r=suffix_ablation(studies[name],'827',lag_config=LagConfig(scope=scope),config=settings)
-            for a in r['conditions']:
-                sample='full' if a['condition']=='full' else 'without827'
-                suffix[(name,scope,sample)]=a
-                if scope=='all_pairs':
-                    suffix_out[f'{name}/{sample}']=[brief(a,t) for t in a['tests'] if t['block']==25][0]
-    for name,expected in [('New York',684),('New York GPT-6.2',657)]:
-        checks['suffix_retained/'+name]=suffix[(name,'all_pairs','without827')]['n']==expected
+            r = suffix_ablation(
+                studies[name], "827", lag_config=LagConfig(scope=scope), config=settings
+            )
+            for a in r["conditions"]:
+                sample = "full" if a["condition"] == "full" else "without827"
+                suffix[(name, scope, sample)] = a
+                if scope == "all_pairs":
+                    suffix_out[f"{name}/{sample}"] = [
+                        brief(a, t) for t in a["tests"] if t["block"] == 25
+                    ][0]
+    for name, expected in [("New York", 684), ("New York GPT-6.2", 657)]:
+        checks["suffix_retained/" + name] = (
+            suffix[(name, "all_pairs", "without827")]["n"] == expected
+        )
     for e in csv.DictReader(StringIO(SUFFIX_REFERENCE)):
-        key=(e['study'],e['scope'],e['sample']);r=suffix[key]
-        t=next(t for t in r['tests'] if t['block']==int(e['block']))
-        k='/'.join((*key,e['block']))
-        checks['suffix_observed/'+k]=(r['bins']==int(e['bins']) and
-            close(r['near_pct'],e['near_pct'],.000051) and
-            close(r['far_pct'],e['far_pct'],.000051) and
-            close(r['difference_pp'],e['observed_pp'],.000051))
-        checks['suffix_null_mean/'+k]=null_check(t,e['null_mean_pp'],iterations)
+        key = (e["study"], e["scope"], e["sample"])
+        r = suffix[key]
+        t = next(t for t in r["tests"] if t["block"] == int(e["block"]))
+        k = "/".join((*key, e["block"]))
+        checks["suffix_observed/" + k] = (
+            r["bins"] == int(e["bins"])
+            and close(r["near_pct"], e["near_pct"], 0.000051)
+            and close(r["far_pct"], e["far_pct"], 0.000051)
+            and close(r["difference_pp"], e["observed_pp"], 0.000051)
+        )
+        checks["suffix_null_mean/" + k] = null_check(t, e["null_mean_pp"], iterations)
     # Top-k reference regression checks the deterministic quantities for every
     # weighting mode, scope, and k. A fresh full test at k=0/20 is reported below.
-    quick=PermutationConfig(iterations=1,seed=seed,blocks=(0,))
-    top={}
-    for name in ('Oxford','New York'):
+    quick = PermutationConfig(iterations=1, seed=seed, blocks=(0,))
+    top = {}
+    for name in ("Oxford", "New York"):
         for scope in scopes:
-            for mode in ('adaptive','fixed_support_weights'):
-                r=topk_ablation(studies[name],lag_config=LagConfig(scope=scope),
-                                config=quick,weight_mode=mode)
-                for a in r['conditions']:
-                    top[(name,scope,mode,a['condition'])]=a
+            for mode in ("adaptive", "fixed_support_weights"):
+                r = topk_ablation(
+                    studies[name], lag_config=LagConfig(scope=scope), config=quick, weight_mode=mode
+                )
+                for a in r["conditions"]:
+                    top[(name, scope, mode, a["condition"])] = a
     for e in csv.DictReader(StringIO(TOPK_REFERENCE)):
-        key=(e['study'],e['scope'],e['weight_mode'],int(e['k']));r=top[key]
-        checks['topk_observed/'+'/'.join(map(str,key))]=(
-            r['n']==int(e['retained']) and r['bins']==int(e['bins']) and
-            r['near_pairs']==int(e['near_pairs']) and r['far_pairs']==int(e['far_pairs']) and
-            close(r['near_pct'],e['near_pct']) and close(r['far_pct'],e['far_pct']) and
-            close(r['difference_pp'],e['observed_pp']))
-    top_out={}
-    for name in ('Oxford','New York'):
-        r=topk_ablation(studies[name],(0,20),config=PermutationConfig(iterations=iterations,
-                          seed=seed,blocks=(25,)))
-        top_out[name]=[dict(k=a['condition'],**brief(a,a['tests'][0])) for a in r['conditions']]
-    failed=[k for k,v in checks.items() if not v]
-    print(json.dumps(dict(checks_passed=len(checks)-len(failed),checks_total=len(checks),
-                          failed=failed,iterations=iterations,seed=seed,
-                          primary=primary_out,suffix_all_pairs_25=suffix_out,
-                          topk_all_pairs_25=top_out),indent=2,allow_nan=False))
+        key = (e["study"], e["scope"], e["weight_mode"], int(e["k"]))
+        r = top[key]
+        checks["topk_observed/" + "/".join(map(str, key))] = (
+            r["n"] == int(e["retained"])
+            and r["bins"] == int(e["bins"])
+            and r["near_pairs"] == int(e["near_pairs"])
+            and r["far_pairs"] == int(e["far_pairs"])
+            and close(r["near_pct"], e["near_pct"])
+            and close(r["far_pct"], e["far_pct"])
+            and close(r["difference_pp"], e["observed_pp"])
+        )
+    top_out = {}
+    for name in ("Oxford", "New York"):
+        r = topk_ablation(
+            studies[name],
+            (0, 20),
+            config=PermutationConfig(iterations=iterations, seed=seed, blocks=(25,)),
+        )
+        top_out[name] = [dict(k=a["condition"], **brief(a, a["tests"][0])) for a in r["conditions"]]
+    failed = [k for k, v in checks.items() if not v]
+    print(
+        json.dumps(
+            dict(
+                checks_passed=len(checks) - len(failed),
+                checks_total=len(checks),
+                failed=failed,
+                iterations=iterations,
+                seed=seed,
+                primary=primary_out,
+                suffix_all_pairs_25=suffix_out,
+                topk_all_pairs_25=top_out,
+            ),
+            indent=2,
+            allow_nan=False,
+        )
+    )
     return not failed
 
 
-if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('csv',type=Path)
-    parser.add_argument('--iterations',type=int,default=999)
-    parser.add_argument('--seed',type=int,default=42)
-    a=parser.parse_args()
-    if a.iterations<99 or a.seed<0:
-        parser.error('Verification requires at least 99 iterations and a nonnegative seed')
-    raise SystemExit(0 if run(a.csv.expanduser(),a.iterations,a.seed) else 1)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("csv", type=Path)
+    parser.add_argument("--iterations", type=int, default=999)
+    parser.add_argument("--seed", type=int, default=42)
+    a = parser.parse_args()
+    if a.iterations < 99 or a.seed < 0:
+        parser.error("Verification requires at least 99 iterations and a nonnegative seed")
+    raise SystemExit(0 if run(a.csv.expanduser(), a.iterations, a.seed) else 1)
